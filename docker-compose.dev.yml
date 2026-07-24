@@ -1,0 +1,45 @@
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.front.dev
+
+    volumes:
+      - ./frontend:/app/frontend
+      - /app/frontend/node_modules
+
+    ports:
+      - "3000:3000"
+
+    command: npm run dev -- --host
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.back.dev
+    env_file:
+      - ./backend/.env
+    volumes:
+      - ./backend:/app/backend
+    command: >
+      uvicorn src.main:app
+      --host 0.0.0.0
+      --port 8000 
+      --reload 
+      --proxy-headers 
+      --forwarded-allow-ips="*"
+    ports:
+      - "8000:8000"
+
+  postgres:
+    image: postgres:18.4-alpine3.24
+    env_file:
+      - ./backend/.env
+    ports:
+      - "5444:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+
+
+volumes:
+  postgres_data:

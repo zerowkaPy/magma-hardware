@@ -1,0 +1,8 @@
+{
+    "name": "magma",
+    "build": {
+        "dockerfile": "../Dockerfile",
+        "context": ".."
+    },
+    "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}"
+}
