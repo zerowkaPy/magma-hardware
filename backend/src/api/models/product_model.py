@@ -13,7 +13,7 @@ class SpecSchema(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
-class ProductSchema(BaseModel):
+class ProductResponse(BaseModel):
     id: int
     slug: str
     name: str
@@ -77,3 +77,63 @@ class ProductSchema(BaseModel):
             image.url 
             for image in images
         ]
+
+class ProductCreate(BaseModel):
+    slug: str
+    name: str
+    brand: str
+    category: ProductCategory
+    price: int
+
+    original_price: int | None = Field(
+        validation_alias="original_price",
+        serialization_alias="originalPrice",
+        default=None
+    )
+
+    in_stock: bool = Field(
+        serialization_alias="inStock",
+        default=False
+    )
+
+    stock_quantity: int = Field(
+        serialization_alias="stockQuantity",
+        default=False
+    )
+
+    rating: int
+
+    review_count: int = Field(
+        serialization_alias="reviewCount",
+        default=0
+    )
+
+    description: str
+
+    highlights: list[str]
+
+    images: list[str]
+
+    specs: list[SpecSchema]
+
+    is_featured: bool | None = Field(
+        serialization_alias="isFeatured",
+        default=None
+    )
+
+    is_popular: bool | None = Field(
+        serialization_alias="isPopular",
+        default=None
+    )
+
+    is_new: bool | None = Field(
+        serialization_alias="isNew",
+        default=None
+    )
+
+    discount_percentage: int | None = Field(
+        serialization_alias="discountPercentage",
+        default=None
+    )
+
+    model_config = ConfigDict(from_attributes=True)
