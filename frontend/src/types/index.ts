@@ -1,19 +1,11 @@
-export type ProductCategory =
-  | 'gpu'
-  | 'cpu'
-  | 'motherboard'
-  | 'ram'
-  | 'storage'
-  | 'cooling'
-  | 'power'
-  | 'case'
-  | 'prebuilt'
-  | 'peripherals';
+export type ProductCategory = 'gpu' | 'cpu' | 'motherboard' | 'ram' | 'storage' | 'cooling' | 'prebuilt' | 'peripherals';
 
-export interface SpecItem {
+export interface ProductSpec {
   name: string;
   value: string;
 }
+
+export type SpecItem = ProductSpec;
 
 export interface Review {
   id: string;
@@ -33,20 +25,20 @@ export interface Product {
   name: string;
   brand: string;
   category: ProductCategory;
-  price: number;
-  originalPrice?: number;
+  price: number;              // Целое число
+  originalPrice?: number;     // Целое число
   inStock: boolean;
-  stockQuantity: number;
-  rating: number;
-  reviewCount: number;
+  stockQuantity: number;      // Целое число
+  rating: number;             // Диапазон от 0 до 5
+  reviewCount: number;        // Целое число (просмотры / отзывы)
   images: string[];
   description: string;
   highlights: string[];
-  specs: SpecItem[];
+  specs: ProductSpec[];
   isFeatured?: boolean;
   isPopular?: boolean;
   isNew?: boolean;
-  discountPercentage?: number;
+  discountPercentage?: number; // Целое число (%)
   createdAt: string;
 }
 

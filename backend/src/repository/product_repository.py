@@ -1,4 +1,4 @@
-from sqlalchemy import select, delete, update, and_
+from sqlalchemy import select, delete, update
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -25,12 +25,12 @@ class ProductRepository:
     @classmethod
     async def all_like(cls, session: AsyncSession, *, search: str):
         query = (
-                    select(ProductOrm)
-                    .options(
-                        selectinload(ProductOrm.specs),
-                        selectinload(ProductOrm.images)
-                    )
-                    .where(ProductOrm.name.ilike(f"%{search}%")))
+            select(ProductOrm)
+            .options(
+                selectinload(ProductOrm.specs),
+                selectinload(ProductOrm.images)
+            )
+            .where(ProductOrm.name.ilike(f"%{search}%")))
         result = await session.execute(query)
         products = result.scalars().all()
         return products
@@ -38,12 +38,12 @@ class ProductRepository:
     @classmethod
     async def one_by_slug(cls, session: AsyncSession, *, slug: str):
         query = (
-                    select(ProductOrm)
-                    .options(
-                        selectinload(ProductOrm.specs),
-                        selectinload(ProductOrm.images)
-                    )
-                    .where(ProductOrm.slug == slug))
+            select(ProductOrm)
+            .options(
+                selectinload(ProductOrm.specs),
+                selectinload(ProductOrm.images)
+            )
+            .where(ProductOrm.slug == slug))
         result = await session.execute(query)
         products = result.scalar_one()
         return products
@@ -60,8 +60,6 @@ class ProductRepository:
             )
             raise
 
-    from sqlalchemy import delete, update
-
     @classmethod
     async def edit(
         cls,
@@ -76,52 +74,55 @@ class ProductRepository:
         images = images or []
         specs = specs or []
 
+        if "stock_quantity" in product_data:
+            product_data["in_stock"] = product_data["stock_quantity"] > 0
+
         try:
-            result = await session.execute(
-                update(ProductOrm)
-                .where(ProductOrm.id == product_id)
-                .values(**product_data)
-                .returning(ProductOrm)
-            )
+            if product_data:
+                await session.execute(
+                    update(ProductOrm)
+                    .where(ProductOrm.id == product_id)
+                    .values(**product_data)
+                )
 
             await session.execute(
                 delete(ImageOrm).where(ImageOrm.product_id == product_id)
             )
-            session.add_all(
-                [
-                    ImageOrm(
-                        product_id=product_id,
-                        url=url,
-                    )
+            if images:
+                session.add_all([
+                    ImageOrm(product_id=product_id, url=url)
                     for url in images
-                ]
-            )
+                ])
 
             await session.execute(
                 delete(SpecOrm).where(SpecOrm.product_id == product_id)
             )
-            session.add_all(
-                [
+            if specs:
+                session.add_all([
                     SpecOrm(
                         product_id=product_id,
-                        name=spec.name,
-                        value=spec.value,
+                        name=spec.name if hasattr(spec, 'name') else spec.get('name', ''),
+                        value=spec.value if hasattr(spec, 'value') else spec.get('value', ''),
                     )
                     for spec in specs
-                ]
-            )
+                ])
 
-            slug = result.scalar_one().slug
             await session.commit()
 
-            new_product = await cls.one_by_slug(session, slug=slug)
-            return new_product
+            query = (
+                select(ProductOrm)
+                .options(
+                    selectinload(ProductOrm.specs),
+                    selectinload(ProductOrm.images)
+                )
+                .where(ProductOrm.id == product_id)
+            )
+            result = await session.execute(query)
+            return result.scalar_one()
 
         except SQLAlchemyError:
             await session.rollback()
-            repository_logger.exception(
-                "Failed to update product in ProductRepository.update()"
-            )
+            repository_logger.exception("Failed to update product in ProductRepository.edit()")
             raise
 
     @classmethod
@@ -133,8 +134,6 @@ class ProductRepository:
         except SQLAlchemyError:
             await session.rollback()
             repository_logger.exception(
-                "Failed to add product in ProductRepository.delete_by_slug()"
+                "Failed to delete product in ProductRepository.delete_by_slug()"
             )
             raise
-            
-        

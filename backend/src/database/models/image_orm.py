@@ -14,6 +14,6 @@ class ImageOrm(BaseModel):
     url: Mapped[str]
     
     product_id: Mapped[int] = mapped_column(
-        ForeignKey("products.id")
+        ForeignKey("products.id", ondelete="CASCADE"),
     )
     product: Mapped["ProductOrm"] = relationship(back_populates="images")

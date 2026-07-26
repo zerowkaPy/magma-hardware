@@ -7,39 +7,42 @@ export const apiClient = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
+  withCredentials: true, // Передача Cookies
   timeout: 10000,
 });
 
-apiClient.interceptors.request.use(
-  (config) => {
-    const token = localStorage.getItem('magma_access_token');
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-    return config;
-  },
-  (error) => Promise.reject(error)
-);
-
+// Інтерцептор відповідей для автоматичного оновлення Access Token
 apiClient.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    const detail = error.response?.data?.detail;
+
+    // Спроба оновити access token при отриманні 401 з деталлю "Access token expired"
+    if (
+      error.response?.status === 401 &&
+      detail === 'Access token expired' &&
+      !originalRequest._retry
+    ) {
       originalRequest._retry = true;
       try {
-        const refreshToken = localStorage.getItem('magma_refresh_token');
-        if (refreshToken) {
-          const res = await axios.post(`${API_URL}/auth/refresh`, { refreshToken });
-          localStorage.setItem('magma_access_token', res.data.access_token);
-          originalRequest.headers.Authorization = `Bearer ${res.data.access_token}`;
-          return apiClient(originalRequest);
-        }
-      } catch (err) {
-        localStorage.removeItem('magma_access_token');
-        localStorage.removeItem('magma_refresh_token');
+        await apiClient.post('/auth/refresh');
+        return apiClient(originalRequest); // Повторюємо початковий запит
+      } catch (refreshError: any) {
+        // Якщо refresh токен також застарів або виникла помилка
+        window.location.href = '/login';
+        return Promise.reject(refreshError);
       }
     }
+
+    // Якщо Refresh token застарів чи виникла інша 401
+    if (
+      error.response?.status === 401 &&
+      (detail === 'Refresh token expired' || !originalRequest._retry)
+    ) {
+      window.location.href = '/login';
+    }
+
     return Promise.reject(error);
   }
 );

@@ -16,5 +16,13 @@ class Settings(BaseSettings):
     POSTGRES_URL: PostgresDsn = Field()
     POSTGRES_PASSWORD: int = Field()
     POSTGRES_URL_ALEMBIC: PostgresDsn = Field()
-     
+    GOOGLE_CLIENT_ID: str = Field()
+    GOOGLE_CLIENT_SECRET: str = Field()
+    SESSION_SECRET_KEY: str = Field()
+    JWT_SECRET_KEY: str = Field()
+    ALGORITHM: str = Field()
+    ACCESS_TOKEN_MINUTES: int = Field()
+    REFRESH_TOKEN_DAYS: int = Field()
+    FRONTEND_REDIRECT_URL: str = Field()
+
 settings = Settings() # type: ignore

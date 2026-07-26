@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.repository.product_repository import ProductRepository
 
-from ..dependencies.get_db import get_db
+from ..dependencies.get_db import Session
 from ..models.product_model import ProductCreate, ProductResponse
 from ..utils.product_mapper import (
     images_data,
@@ -16,8 +16,6 @@ from ..utils.product_mapper import (
 )
 
 product_router = APIRouter()
-
-Session = Annotated[AsyncSession, Depends(get_db)]
 
 @product_router.get("/products")
 async def get_products(
@@ -54,8 +52,8 @@ async def add_product(
 async def edit_product(
     session: Session,
     product: ProductCreate,
-    slug: str = Path()):
-
+    slug: str = Path()
+):
     product_orm = await ProductRepository.one_by_slug(session, slug=slug)
     product_new = product_data(product)
 
@@ -64,17 +62,17 @@ async def edit_product(
         product_id=product_orm.id,
         product_data=product_new,
         images=product.images,
-        specs=product.specs)
+        specs=product.specs
+    )
 
     if not result:
-        raise HTTPException(403)
+        raise HTTPException(status_code=400, detail="Не вдалося оновити товар")
+        
     return ProductResponse.model_validate(result)
 
-@product_router.delete("/products/{slug}", status_code=200)
+@product_router.delete("/products/{slug}", status_code=204)
 async def delete_product(
     session: Session,
-    slug: str = Path()):
-
+    slug: str = Path()
+):
     await ProductRepository.delete_by_slug(session, slug=slug)
-
-    

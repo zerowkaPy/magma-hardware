@@ -14,6 +14,6 @@ class SpecOrm(BaseModel):
     name: Mapped[str]
     value: Mapped[str]
 
-    product_id: Mapped[int] = mapped_column(ForeignKey("products.id"))
+    product_id: Mapped[int] = mapped_column(ForeignKey("products.id", ondelete="CASCADE"))
     product: Mapped["ProductOrm"] = relationship(back_populates="specs")
 

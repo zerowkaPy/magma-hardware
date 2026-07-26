@@ -35,11 +35,41 @@ def product_schema_to_orm(schema: ProductCreate) -> ProductOrm:
         ]
     )
 
-def product_data(schema: ProductCreate):
-    return schema.model_dump(
-    exclude={"images", "specs"},
-    exclude_unset=True,
+def product_data(product: ProductCreate) -> dict:
+    raw_dict = product.model_dump(
+        exclude={"images", "specs"},
+        exclude_unset=True,
+        by_alias=False
     )
+    
+    mapping = {
+        "originalPrice": "original_price",
+        "original_price": "original_price",
+        "discountPercentage": "discount_percentage",
+        "discount_percentage": "discount_percentage",
+        "stockQuantity": "stock_quantity",
+        "stock_quantity": "stock_quantity",
+        "inStock": "in_stock",
+        "in_stock": "in_stock",
+        "isNew": "is_new",
+        "is_new": "is_new",
+        "isPopular": "is_popular",
+        "is_popular": "is_popular",
+        "isFeatured": "is_featured",
+        "is_featured": "is_featured",
+        "reviewCount": "review_count",
+        "review_count": "review_count",
+    }
+
+    formatted_data = {}
+    for key, value in raw_dict.items():
+        db_key = mapping.get(key, key)
+        formatted_data[db_key] = value
+
+    if "stock_quantity" in formatted_data:
+        formatted_data["in_stock"] = formatted_data["stock_quantity"] > 0
+
+    return formatted_data
 
 def images_data(*, images: list[str], product_id: int):
     return [ImageOrm(url=image, product_id=product_id) for image in images]

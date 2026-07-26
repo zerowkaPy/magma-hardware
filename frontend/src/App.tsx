@@ -16,6 +16,7 @@ import { RegisterPage } from './pages/RegisterPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { WishlistPage } from './pages/WishlistPage';
 import { ComparePage } from './pages/ComparePage';
+import { AdminPage } from './pages/AdminPage';
 
 export const App: React.FC = () => {
   return (
@@ -38,6 +39,8 @@ export const App: React.FC = () => {
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/wishlist" element={<WishlistPage />} />
           <Route path="/compare" element={<ComparePage />} />
+          <Route path="/admin" element={<AdminPage />} />
+          <Route path="*" element={<div>Сторінка не знайдена</div>} />
         </Routes>
       </main>
 
