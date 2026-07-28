@@ -20,12 +20,17 @@ product_router = APIRouter()
 @product_router.get("/products")
 async def get_products(
     session: Session,
-    search: str | None = Query(default=None)):
+    search: str | None = Query(default=None),
+    category: str | None = Query(default=None),
+    price_min: int | None = Query(default=None),
+    price_max: int | None = Query(default=None)):
 
-    if search:
-        products = await ProductRepository.all_like(session, search=search)
-    else:
-        products = await ProductRepository.all(session)
+    products = await ProductRepository.all_filtered(
+        session=session,
+        search=search,
+        category=category,
+        price_min=price_min,
+        price_max=price_max)
 
     return [ProductResponse.model_validate(product) for product in products]
 
@@ -66,7 +71,7 @@ async def edit_product(
     )
 
     if not result:
-        raise HTTPException(status_code=400, detail="Не вдалося оновити товар")
+        raise HTTPException(status_code=400, detail="Failed to update the product.")
         
     return ProductResponse.model_validate(result)
 

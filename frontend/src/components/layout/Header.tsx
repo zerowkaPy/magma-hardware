@@ -121,7 +121,7 @@ export const Header: React.FC = () => {
             <button
               onClick={() => setIsCartDrawerOpen(true)}
               className="relative p-2.5 rounded-xl bg-magma-gradient text-white shadow-magma-sm hover:shadow-magma-md transition-shadow flex items-center justify-center"
-              title="Корзина"
+              title="Кошик"
             >
               <ShoppingBag className="w-5 h-5" />
               {cartCount > 0 && (

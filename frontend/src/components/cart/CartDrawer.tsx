@@ -40,7 +40,7 @@ export const CartDrawer: React.FC = () => {
               <div className="p-6 border-b border-obsidian-750 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <ShoppingBag className="w-5 h-5 text-magma-orange" />
-                  <h3 className="text-lg font-bold font-sans text-white">Корзина</h3>
+                  <h3 className="text-lg font-bold font-sans text-white">Кошик</h3>
                 </div>
                 <button
                   onClick={() => setIsCartDrawerOpen(false)}
@@ -55,7 +55,7 @@ export const CartDrawer: React.FC = () => {
                 {items.length === 0 ? (
                   <div className="text-center py-12 text-gray-500 space-y-3">
                     <ShoppingBag className="w-12 h-12 mx-auto text-obsidian-700" />
-                    <p className="text-sm font-medium">Ваша корзина пуста</p>
+                    <p className="text-sm font-medium">Ваш кошик пустий</p>
                   </div>
                 ) : (
                   items.map(({ product, quantity }) => (
@@ -108,7 +108,7 @@ export const CartDrawer: React.FC = () => {
               {items.length > 0 && (
                 <div className="p-6 border-t border-obsidian-750 bg-obsidian-950 space-y-4">
                   <div className="flex items-center justify-between text-sm font-mono">
-                    <span className="text-gray-400">Итого:</span>
+                    <span className="text-gray-400">Всього:</span>
                     <span className="text-lg font-bold text-white">
                       {formatCurrency(subtotal)}
                     </span>
@@ -119,7 +119,7 @@ export const CartDrawer: React.FC = () => {
                     className="block w-full"
                   >
                     <Button variant="magma" size="lg" className="w-full" icon={<ArrowRight className="w-4 h-4" />}>
-                      Перейти к оформлению
+                      Перейти к оформленю
                     </Button>
                   </Link>
                 </div>

@@ -24,5 +24,6 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_MINUTES: int = Field()
     REFRESH_TOKEN_DAYS: int = Field()
     FRONTEND_REDIRECT_URL: str = Field()
+    FRONTEND_URL: str = Field()
 
 settings = Settings() # type: ignore

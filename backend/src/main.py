@@ -5,6 +5,7 @@ from starlette.middleware.sessions import SessionMiddleware
 
 from src.admin import add_views
 from src.database.session import engine
+from src.config import settings
 
 from .api.routers import import_routers
 
@@ -12,7 +13,7 @@ app = FastAPI()
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=[settings.FRONTEND_URL],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

@@ -62,7 +62,7 @@ export const Footer: React.FC = () => {
           </div>
 
           <div>
-            <h5 className="text-xs font-mono font-bold uppercase tracking-wider text-white mb-4">Покупателям</h5>
+            <h5 className="text-xs font-mono font-bold uppercase tracking-wider text-white mb-4">Клієнтам</h5>
             <ul className="space-y-2 text-xs">
               <li><Link to="/wishlist" className="hover:text-magma-amber">Збережені товари</Link></li>
               <li><Link to="/compare" className="hover:text-magma-amber">Порівняння характеристик</Link></li>
@@ -71,9 +71,9 @@ export const Footer: React.FC = () => {
           </div>
 
           <div>
-            <h5 className="text-xs font-mono font-bold uppercase tracking-wider text-white mb-4">Контакты</h5>
+            <h5 className="text-xs font-mono font-bold uppercase tracking-wider text-white mb-4">Контакти</h5>
             <p className="text-xs text-gray-400 font-mono mb-2">support@magmahardware.com</p>
-            <p className="text-xs text-gray-400 font-mono">8 (800) 777-99-00</p>
+            <p className="text-xs text-gray-400 font-mono">+380 (67) 777-77-77</p>
           </div>
         </div>
       </div>

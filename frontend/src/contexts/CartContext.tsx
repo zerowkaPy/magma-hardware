@@ -46,13 +46,13 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
       return [...prev, { product, quantity }];
     });
-    addToast('success', 'Добавлено в корзину', `${product.name} успешно добавлен.`);
+    addToast('success', 'Додано в кошик', `${product.name} успішно додано.`);
     setIsCartDrawerOpen(true);
   };
 
   const removeFromCart = (productId: string) => {
     setItems((prev) => prev.filter((item) => item.product.id !== productId));
-    addToast('info', 'Корзина обновлена', 'Товар удален из корзины.');
+    addToast('info', 'Корзина обновлена', 'Товар видалено з корзини.');
   };
 
   const updateQuantity = (productId: string, quantity: number) => {

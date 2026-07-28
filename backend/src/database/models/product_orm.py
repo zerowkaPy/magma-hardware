@@ -1,16 +1,16 @@
+from datetime import datetime
 from enum import StrEnum
 from typing import TYPE_CHECKING
-from datetime import datetime
 
 from sqlalchemy import Enum, text
-from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.dialects.postgresql import ARRAY, TEXT
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from ..base import BaseModel
 
 if TYPE_CHECKING:
-    from .spec_orm import SpecOrm
     from .image_orm import ImageOrm
+    from .spec_orm import SpecOrm
 
 class ProductCategory(StrEnum):
     gpu = 'gpu'

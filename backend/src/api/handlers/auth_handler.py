@@ -11,7 +11,9 @@ from ..utils.jwt_token import JWTToken
 from ..utils import password_hasher
 from ..dependencies.get_db import Session
 from ..dependencies.refresh_token import refresh_token
+from ..dependencies.get_current_user import CurrentUser
 from ..models.credential_model import CredentialRegisterModel, CredentialLoginModel
+from ..models.user_model import UserModel
 from .. import error
 from src.config import settings
 
@@ -20,7 +22,7 @@ auth_router = APIRouter()
 @auth_router.get("/auth/google/login")
 async def auth_google_login(request: Request):
 
-    redirect_uri = request.url_for("auth_callback")
+    redirect_uri = request.url_for("auth_google_callback")
 
     return await oauth.google.authorize_redirect(
         request,
@@ -195,4 +197,25 @@ async def refresh_access_token(refresh_token: Annotated[str, Depends(refresh_tok
     )
     return response
 
-"""DON'T FORGET TO FINISH auth_google_callback HANDLER !!!"""
+@auth_router.get("/auth/me")
+async def validate_user(user: CurrentUser):
+    return UserModel.model_validate(user)
+
+@auth_router.post("/auth/logout", status_code=status.HTTP_200_OK)
+def auth_logout(response: Response):
+    response.delete_cookie(
+        key="access_token",
+        httponly=True,
+        samesite="lax",
+        secure=False    # True on production
+    )
+    response.delete_cookie(
+        key="refresh_token",
+        httponly=True,
+        samesite="lax",
+        secure=True
+    )
+    
+    return {"detail": "Successfully logged out"}
+
+

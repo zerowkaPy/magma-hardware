@@ -1,54 +1,27 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Package, ArrowLeft, Clock, CheckCircle2, XCircle, Truck } from 'lucide-react';
+import { Package, ArrowLeft, CheckCircle2, Clock, ChevronRight } from 'lucide-react';
 import { formatCurrency } from '../utils/formatters';
-import { apiClient } from '../api/client';
-
-interface OrderItem {
-  id: string;
-  productName: string;
-  price: number;
-  quantity: number;
-}
-
-interface Order {
-  id: string;
-  createdAt: string;
-  status: 'PENDING' | 'PAID' | 'SHIPPED' | 'DELIVERED' | 'CANCELLED';
-  totalAmount: number;
-  items: OrderItem[];
-}
+import { orderApi } from '../api/order_api';
+import { BackendOrder } from '../types';
 
 export const OrdersPage: React.FC = () => {
-  const [orders, setOrders] = useState<Order[]>([]);
+  const [orders, setOrders] = useState<BackendOrder[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function fetchOrders() {
       try {
-        const response = await apiClient.get('/orders/my-orders');
-        setOrders(response.data);
+        const data = await orderApi.getUserOrders();
+        setOrders(data.orders || []);
       } catch (err) {
-        console.error('Failed to fetch orders:', err);
+        console.error('Не вдалося завантажити замовлення:', err);
       } finally {
         setLoading(false);
       }
     }
     fetchOrders();
   }, []);
-
-  const getStatusBadge = (status: Order['status']) => {
-    switch (status) {
-      case 'PAID':
-        return <span className="inline-flex items-center gap-1 text-xs font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2.5 py-1 rounded-full"><CheckCircle2 className="w-3.5 h-3.5" /> Оплачено</span>;
-      case 'PENDING':
-        return <span className="inline-flex items-center gap-1 text-xs font-mono bg-amber-500/10 text-amber-400 border border-amber-500/20 px-2.5 py-1 rounded-full"><Clock className="w-3.5 h-3.5" /> Очікує оплати</span>;
-      case 'SHIPPED':
-        return <span className="inline-flex items-center gap-1 text-xs font-mono bg-blue-500/10 text-blue-400 border border-blue-500/20 px-2.5 py-1 rounded-full"><Truck className="w-3.5 h-3.5" /> Відправлено</span>;
-      default:
-        return <span className="inline-flex items-center gap-1 text-xs font-mono bg-red-500/10 text-red-400 border border-red-500/20 px-2.5 py-1 rounded-full"><XCircle className="w-3.5 h-3.5" /> Скасовано</span>;
-    }
-  };
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-8 sm:py-12 text-gray-100">
@@ -69,32 +42,61 @@ export const OrdersPage: React.FC = () => {
         </div>
       ) : (
         <div className="space-y-4">
-          {orders.map((order) => (
-            <div key={order.id} className="bg-obsidian-850 p-6 rounded-2xl border border-obsidian-750 space-y-4">
-              <div className="flex flex-wrap justify-between items-center gap-2 pb-3 border-b border-obsidian-750 text-xs font-mono">
-                <div>
-                  <span className="text-gray-400">Замовлення № </span>
-                  <span className="text-white font-bold">{order.id}</span>
-                  <span className="text-gray-500 ml-3">{new Date(order.createdAt).toLocaleDateString()}</span>
-                </div>
-                {getStatusBadge(order.status)}
-              </div>
+          {orders.map((order) => {
+            // is_resolved у замовлення = true, якщо ВСІ товари мають is_resolved === true
+            const isOrderResolved = order.items.length > 0 && order.items.every(item => item.is_resolved);
+            const totalAmount = order.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
-              <div className="space-y-2">
-                {order.items.map((item) => (
-                  <div key={item.id} className="flex justify-between items-center text-sm">
-                    <span className="text-gray-300">{item.productName} × {item.quantity}</span>
-                    <span className="font-mono text-gray-400">{formatCurrency(item.price * item.quantity)}</span>
+            return (
+              <div key={order.order_id} className="bg-obsidian-850 p-6 rounded-2xl border border-obsidian-750 space-y-4 hover:border-obsidian-650 transition-colors">
+                <div className="flex flex-wrap justify-between items-center gap-2 pb-3 border-b border-obsidian-750 text-xs font-mono">
+                  <div>
+                    <span className="text-gray-400">Замовлення № </span>
+                    <span className="text-white font-bold">#{order.order_id}</span>
                   </div>
-                ))}
-              </div>
 
-              <div className="pt-3 border-t border-obsidian-750 flex justify-between items-center">
-                <span className="text-xs font-mono text-gray-400 uppercase">Сума:</span>
-                <span className="text-lg font-mono font-extrabold text-magma-amber">{formatCurrency(order.totalAmount)}</span>
+                  {/* Статус всього замовлення */}
+                  {isOrderResolved ? (
+                    <span className="inline-flex items-center gap-1 text-xs font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2.5 py-1 rounded-full">
+                      <CheckCircle2 className="w-3.5 h-3.5" /> Виконано
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 text-xs font-mono bg-amber-500/10 text-amber-400 border border-amber-500/20 px-2.5 py-1 rounded-full">
+                      <Clock className="w-3.5 h-3.5" /> В обробці
+                    </span>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  {order.items.map((item, idx) => (
+                    <div key={idx} className="flex justify-between items-center text-sm">
+                      <div className="flex items-center gap-2">
+                        <Link to={`/product/${item.slug}`} className="text-gray-300 hover:text-magma-amber transition-colors font-medium">
+                          {item.name}
+                        </Link>
+                        <span className="text-xs text-gray-500">× {item.quantity}</span>
+                      </div>
+                      <span className="font-mono text-gray-400">{formatCurrency(item.price * item.quantity)}</span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="pt-3 border-t border-obsidian-750 flex justify-between items-center">
+                  <div>
+                    <span className="text-xs font-mono text-gray-400 uppercase mr-2">Загальна сума:</span>
+                    <span className="text-lg font-mono font-extrabold text-magma-amber">{formatCurrency(totalAmount)}</span>
+                  </div>
+
+                  <Link
+                    to={`/profile/orders/${order.order_id}`}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-750 text-xs font-mono font-semibold text-white border border-obsidian-700 transition-colors"
+                  >
+                    Деталі <ChevronRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

@@ -57,9 +57,7 @@ export interface User {
   firstName: string;
   lastName: string;
   phone?: string;
-  avatarUrl?: string;
-  role: 'CUSTOMER' | 'ADMIN';
-  addresses: Address[];
+  role_type: 'customer' | 'admin';
   createdAt: string;
 }
 
@@ -82,27 +80,17 @@ export interface CartItem {
 }
 
 export interface OrderItem {
-  id: string;
-  productId: string;
-  productName: string;
-  productImage: string;
-  price: number;
+  product_id: number;
   quantity: number;
+  name: string;
+  price: number;
+  is_resolved: boolean;
 }
 
 export interface Order {
-  id: string;
-  orderNumber: string;
-  status: 'PENDING' | 'PROCESSING' | 'SHIPPED' | 'DELIVERED' | 'CANCELLED';
+  order_id: number;
+  user_id: number;
   items: OrderItem[];
-  subtotal: number;
-  tax: number;
-  shippingFee: number;
-  discount: number;
-  totalAmount: number;
-  shippingAddress: Address;
-  paymentMethod: 'CARD' | 'CRYPTO' | 'CASH';
-  createdAt: string;
 }
 
 export type ToastType = 'success' | 'error' | 'info' | 'warning';
@@ -112,4 +100,19 @@ export interface ToastMessage {
   type: ToastType;
   title: string;
   message: string;
+}
+
+export interface BackendOrderItem {
+  product_id: number;
+  quantity: number;
+  name: string;
+  slug: string;
+  price: number;
+  is_resolved: boolean;
+}
+
+export interface BackendOrder {
+  order_id: number;
+  user_id: number;
+  items: BackendOrderItem[];
 }

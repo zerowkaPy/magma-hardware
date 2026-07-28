@@ -7,7 +7,7 @@ export const apiClient = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
-  withCredentials: true, // Передача Cookies
+  withCredentials: true, // Передача Cookies на бекенд
   timeout: 10000,
 });
 
@@ -18,7 +18,7 @@ apiClient.interceptors.response.use(
     const originalRequest = error.config;
     const detail = error.response?.data?.detail;
 
-    // Спроба оновити access token при отриманні 401 з деталлю "Access token expired"
+    // Автоматичний refresh ТІЛЬКИ якщо токен дійсно застарів на захищеному ендпоінті
     if (
       error.response?.status === 401 &&
       detail === 'Access token expired' &&
@@ -29,18 +29,8 @@ apiClient.interceptors.response.use(
         await apiClient.post('/auth/refresh');
         return apiClient(originalRequest); // Повторюємо початковий запит
       } catch (refreshError: any) {
-        // Якщо refresh токен також застарів або виникла помилка
-        window.location.href = '/login';
         return Promise.reject(refreshError);
       }
-    }
-
-    // Якщо Refresh token застарів чи виникла інша 401
-    if (
-      error.response?.status === 401 &&
-      (detail === 'Refresh token expired' || !originalRequest._retry)
-    ) {
-      window.location.href = '/login';
     }
 
     return Promise.reject(error);

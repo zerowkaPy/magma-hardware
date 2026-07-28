@@ -11,10 +11,15 @@ class RegisterType(StrEnum):
     our = "our"
     google = "google"
 
+class RoleType(StrEnum):
+    customer = "customer"
+    admin = "admin"
+
 class UserOrm(BaseModel):
     __tablename__ = "users"
 
     register_type: Mapped[RegisterType] = mapped_column(Enum(RegisterType))
+    role_type: Mapped[RoleType] = mapped_column(Enum(RoleType), server_default=RoleType.customer)
     google_id: Mapped[str | None] = mapped_column(
         String(64),
         unique=True,

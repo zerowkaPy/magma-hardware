@@ -1,10 +1,12 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { User } from '../types';
+import { userApi } from '../api/user_api'; // Додано імпорт апі користувача
 
 interface AuthContextType {
   user: User | null;
   token: string | null;
   isAuthenticated: boolean;
+  isLoading: boolean; // Додано стан завантаження
   login: (email: string, token: string, user: User) => void;
   logout: () => void;
   updateProfile: (updated: Partial<User>) => void;
@@ -22,6 +24,31 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return localStorage.getItem('magma_access_token');
   });
 
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+
+  // Перевірка авторизації через cookies при монтуванні компонента (працює для Google OAuth)
+  useEffect(() => {
+    async function checkAuthStatus() {
+      try {
+        // Запит на GET /auth/me
+        const currentUser = await userApi.getMe(); 
+        if (currentUser) {
+          setUser(currentUser);
+        }
+      } catch (error) {
+        // Якщо куки відсутні або застаріли, очищаємо стан
+        setUser(null);
+        setToken(null);
+        localStorage.removeItem('magma_user');
+        localStorage.removeItem('magma_access_token');
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    checkAuthStatus();
+  }, []);
+
   useEffect(() => {
     if (user) {
       localStorage.setItem('magma_user', JSON.stringify(user));
@@ -33,15 +60,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const login = (email: string, accessToken: string, userData: User) => {
     setToken(accessToken);
     setUser(userData);
-    localStorage.setItem('magma_access_token', accessToken);
+    if (accessToken) {
+      localStorage.setItem('magma_access_token', accessToken);
+    }
   };
 
-  const logout = () => {
-    setToken(null);
-    setUser(null);
-    localStorage.removeItem('magma_access_token');
-    localStorage.removeItem('magma_refresh_token');
-    localStorage.removeItem('magma_user');
+  const logout = async () => {
+    try {
+      await userApi.logout(); // Викликаємо /auth/logout для видалення cookies на бекенді
+    } catch (e) {
+      console.error('Logout error', e);
+    } finally {
+      setToken(null);
+      setUser(null);
+      localStorage.removeItem('magma_access_token');
+      localStorage.removeItem('magma_refresh_token');
+      localStorage.removeItem('magma_user');
+    }
   };
 
   const updateProfile = (updated: Partial<User>) => {
@@ -56,6 +91,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         user,
         token,
         isAuthenticated: !!user,
+        isLoading,
         login,
         logout,
         updateProfile,

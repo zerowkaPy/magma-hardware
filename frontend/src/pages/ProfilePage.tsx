@@ -1,16 +1,39 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate, Link } from 'react-router-dom';
-import { LogOut, Package, User as UserIcon, Mail, ShieldCheck } from 'lucide-react';
-import { apiClient } from '../api/client';
+import { LogOut, Package, ShieldCheck } from 'lucide-react';
+import { userApi, UserProfile } from '../api/user_api';
 
 export const ProfilePage: React.FC = () => {
-  const { user, logout } = useAuth();
+  const { logout } = useAuth();
   const navigate = useNavigate();
+
+  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
+
+  useEffect(() => {
+    const fetchUserData = async () => {
+      try {
+        setLoading(true);
+        // Завжди отримуємо актуальні дані з бекенду при переході
+        const data = await userApi.getMe();
+        setProfile(data);
+      } catch (err: any) {
+        // Якщо користувач не авторизований (помилки з error.py)
+        console.error('Не вдалося отримати профіль:', err);
+        logout();
+        navigate('/login', { replace: true });
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchUserData();
+  }, [logout, navigate]);
 
   const handleLogout = async () => {
     try {
-      await apiClient.post('/auth/logout');
+      await userApi.logout();
     } catch (err) {
       console.error('Logout error:', err);
     } finally {
@@ -18,6 +41,21 @@ export const ProfilePage: React.FC = () => {
       navigate('/login');
     }
   };
+
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center min-h-[50vh] text-white font-mono text-sm">
+        Завантаження даних профілю...
+      </div>
+    );
+  }
+
+  if (!profile) {
+    return null;
+  }
+
+  // Отримуємо першу літеру (first_name, email або дефолтно 'U')
+  const avatarLetter = profile.first_name?.[0] || profile.email?.[0] || 'U';
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-8 sm:py-12 text-gray-100">
@@ -36,14 +74,18 @@ export const ProfilePage: React.FC = () => {
       </div>
 
       <div className="grid md:grid-cols-3 gap-6">
-        {/* Інформація користувача */}
+        {/* Інформація користувача з бекенду */}
         <div className="md:col-span-1 space-y-4 bg-obsidian-850 p-6 rounded-2xl border border-obsidian-750">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-xl bg-magma-500/10 text-magma-amber border border-magma-500/20 flex items-center justify-center font-bold text-lg">
-              {user?.firstName?.[0] || 'U'}
+            <div className="w-12 h-12 rounded-xl bg-magma-500/10 text-magma-amber border border-magma-500/20 flex items-center justify-center font-bold text-lg uppercase">
+              {avatarLetter}
             </div>
             <div>
-              <h3 className="font-bold text-white text-base">{user?.firstName} {user?.lastName}</h3>
+              <h3 className="font-bold text-white text-base">
+                {profile.first_name || profile.last_name 
+                  ? `${profile.first_name || ''} ${profile.last_name || ''}`.trim()
+                  : 'Користувач'}
+              </h3>
               <span className="text-xs font-mono text-emerald-400 flex items-center gap-1">
                 <ShieldCheck className="w-3 h-3" /> Авторизовано
               </span>
@@ -53,7 +95,7 @@ export const ProfilePage: React.FC = () => {
           <div className="pt-4 border-t border-obsidian-800 space-y-3 text-xs font-mono">
             <div>
               <span className="text-gray-500 block mb-0.5">Email:</span>
-              <span className="text-gray-200 font-semibold">{user?.email}</span>
+              <span className="text-gray-200 font-semibold">{profile.email}</span>
             </div>
           </div>
         </div>

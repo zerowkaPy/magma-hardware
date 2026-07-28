@@ -1,7 +1,4 @@
 from fastapi import Request
-from sqlalchemy.ext.asyncio import AsyncSession
-
-from src.repository.user_repository import UserRepository
 
 from .. import error
 from ..dependencies.get_db import Session

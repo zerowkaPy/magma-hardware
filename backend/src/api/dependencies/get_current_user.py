@@ -8,11 +8,12 @@ from src.database.models import UserOrm
 
 from .. import error
 from ..utils.jwt_token import JWTToken
+from ..dependencies.get_db import Session
 
 
 async def get_current_user(
     request: Request,
-    session: AsyncSession,
+    session: Session,
 ):
     access = request.cookies.get("access_token")
 

@@ -5,6 +5,7 @@ export interface UserProfile {
   email: string;
   first_name?: string;
   last_name?: string;
+  role_type: 'customer' | 'admin';
 }
 
 export interface RegisterCredentials {
@@ -20,7 +21,7 @@ export interface LoginCredentials {
 }
 
 export const userApi = {
-  // Реєстрація за допомогою пошти та пароля
+  // Реєстрація
   register: async (data: RegisterCredentials): Promise<UserProfile> => {
     try {
       const response = await apiClient.post<UserProfile>('/auth/register', data);
@@ -33,7 +34,7 @@ export const userApi = {
     }
   },
 
-  // Авторизація за допомогою пошти та пароля
+  // Авторизація
   login: async (data: LoginCredentials): Promise<UserProfile> => {
     try {
       const response = await apiClient.post<UserProfile>('/auth/login', data);
@@ -49,24 +50,24 @@ export const userApi = {
     }
   },
 
-  // Перенаправлення на сторінку Google OAuth
+  // URL для Google OAuth
   getGoogleLoginUrl: (): string => {
     const baseURL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
     return `${baseURL}/auth/google/login`;
   },
 
-  // Оновлення токенів
+  // Ручне оновлення токенів
   refreshToken: async (): Promise<void> => {
     await apiClient.post('/auth/refresh');
   },
 
-  // Отримання даних поточного користувача
+  // Отримання поточного профілю (викликається при завантаженні сайту)
   getMe: async (): Promise<UserProfile> => {
     const response = await apiClient.get<UserProfile>('/auth/me');
     return response.data;
   },
 
-  // Вихід з акаунту
+  // Вихід
   logout: async (): Promise<void> => {
     await apiClient.post('/auth/logout');
   }
